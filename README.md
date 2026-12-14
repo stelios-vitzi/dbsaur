@@ -83,13 +83,14 @@ npm run audit
 Live database integration tests require an explicitly configured disposable database.
 See the [integration test guide](docs/user-guide.md#integration-tests).
 
-Pushing a version tag such as `v0.3.2` runs the [desktop release workflow](.github/workflows/desktop-release.yml).
-Publishing requires passing checks and native builds on Windows, Linux, and macOS.
+Pushing a version tag such as `v0.4.0` [starts the release build](.github/workflows/release.yml) in the
+private `desktop-builder` repository, which runs on the maintainer's own machines.
+Publishing requires passing checks and native builds on Windows and Linux. macOS packages are paused.
 High or critical npm advisories, any RustSec vulnerability across the three Cargo
 lockfiles, or an audit error block publication. [Release signing setup](docs/desktop-updates.md#maintainer-setup)
 
-The approved source version is tracked separately from the installer version generated
-by CI as `<source-major>.<source-minor>.<run-number>`. See the [project instructions](AGENTS.md#version-changes)
+The tag, the source version and the installer version are the same, and must be newer than the
+latest release. See the [project instructions](AGENTS.md#version-changes)
 for version changes.
 
 ## License

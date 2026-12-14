@@ -23,20 +23,15 @@ import {
   validateSigningConfiguration,
 } from './desktop-release.mjs'
 
-test('release workflow accepts numeric tags with or without v and signs both formats', () => {
+test('a version tag starts the release build in desktop-builder', () => {
   const workflow = readFileSync(
-    new URL('../.github/workflows/desktop-release.yml', import.meta.url),
+    new URL('../.github/workflows/release.yml', import.meta.url),
     'utf8',
   )
-  // Keep the two GitHub glob patterns explicit; + is supported by GitHub tag filters.
-  assert.ok(workflow.includes("tags: ['[0-9]+.[0-9]+.[0-9]+', 'v[0-9]+.[0-9]+.[0-9]+']"))
-  assert.ok(!workflow.includes("startsWith(github.ref, 'refs/tags/v')"))
-  assert.equal(
-    (workflow.match(/RELEASE_SIGNED: .*startsWith\(github.ref, 'refs\/tags\/'\)/g) || []).length,
-    2,
-  )
+  // desktop-builder accepts only v<major>.<minor>.<patch>; + is supported by GitHub tag filters.
+  assert.ok(workflow.includes("tags: ['v[0-9]+.[0-9]+.[0-9]+']"))
   assert.ok(
-    workflow.includes("if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')"),
+    workflow.includes('gh workflow run release-dbsaur.yml -R stelios-vitzi/desktop-builder'),
   )
 })
 

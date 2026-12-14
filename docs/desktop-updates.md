@@ -86,40 +86,29 @@ Generate a persistent signing key with the Tauri CLI, outside this repository:
 cargo tauri signer generate -w /secure/location/dbsaur-updater.key
 ```
 
-Keep a secure backup. In the GitHub repository's Actions settings, configure:
+Keep a secure backup. Releases are built by the private `desktop-builder` repository.
+Configure there:
 
-- Variable `TAURI_UPDATER_PUBLIC_KEY`: the contents of the generated `.pub` file.
-- Secret `TAURI_SIGNING_PRIVATE_KEY`: the contents of the private key file.
-- Secret `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`: its password (empty if none).
+- `TAURI_UPDATER_PUBLIC_KEY` in `release-dbsaur.yml`: the contents of the generated `.pub` file.
+- Secret `DBSAUR_TAURI_SIGNING_PRIVATE_KEY`: the contents of the private key file.
+- Secret `DBSAUR_TAURI_SIGNING_PRIVATE_KEY_PASSWORD`: its password, if it has one.
 
 Never commit the private key or paste it into issues or logs. Keep the public key
 stable: changing it prevents existing installations from trusting new updates.
 The workflow embeds the public key in release builds and signs native updater
-artifacts. Version-tag release builds fail when signing configuration is missing.
-The **Validate release signing setup** job checks both key settings before any
-native build starts. A setup failure blocks publication and names the missing
-settings without printing key contents. It does not verify that the keys match;
-Tauri signing and update verification still check their validity.
+artifacts. The release stops before any build when the private key is missing.
 
-Repository settings are under **Settings → Secrets and variables → Actions**:
-use the **Variables** tab for the public key and **Secrets** for the private key
-and optional password. Do not put the public key only in Secrets: the workflow
-reads `vars.TAURI_UPDATER_PUBLIC_KEY`.
-
-The release job combines signed assets into `latest.json`, with Windows x64,
-Linux x64, and both architectures of the universal macOS app. The app reads
+The release job combines signed assets into `latest.json`, with Windows x64
+and Linux x64. macOS packages are paused. The app reads
 `https://github.com/stelios-vitzi/dbsaur/releases/latest/download/latest.json`.
 Only newer versions are offered; draft releases are not offered. Manually
 published releases need the same complete manifest and correctly signed assets.
-The existing build matrix and all dependency audit gates still block publication.
-Native builds and publication run only when a version tag matching `<major>.<minor>.<patch>`
-or `v<major>.<minor>.<patch>` is pushed, for example `git tag 0.2.0` followed by
-`git push origin 0.2.0`. The tagged commit must contain this workflow; an already
-pushed tag does not start a new run when later branch commits change the workflow.
-The GitHub Release uses that existing tag. The tag push also runs dependency
-audits and calls the CI workflow for frontend checks and disposable database
-integration. Each of these checks must pass before publication.
-Installer versions remain `<source-major>.<source-minor>.<run-number>`.
+A release starts when a version tag matching `v<major>.<minor>.<patch>` is pushed, for
+example `git tag v0.4.0` followed by `git push origin v0.4.0`. The tagged commit must be on
+`main` and contain `.github/workflows/release.yml`, which needs the secret `BUILDER_TOKEN`:
+a fine-grained token for `desktop-builder` only, with *Actions: read and write*. Tests,
+dependency audits, and the disposable database integration must pass before publication.
+The installer version is the version in the tag.
 
 Install the first release containing this updater manually. Older DBsaur
 installations cannot discover updates until they have the updater code. Verify

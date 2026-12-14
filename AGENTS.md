@@ -17,9 +17,9 @@ files when working in a subdirectory that has one.
   `src-tauri/tauri.conf.json` aligned, and update the corresponding local package
   entries in `backend/Cargo.lock` and `src-tauri/Cargo.lock`. The xtask helper has
   its own version; do not bump it unless the user includes it in the request.
-- Source versions and CI-generated installer versions are distinct. Inspect
-  `scripts/desktop-release.mjs` before changing release versioning; do not silently
-  alter the CI version scheme.
+- Releases are built by the private `desktop-builder` repository, started by a version
+  tag. Read its `AGENTS.md` before release work. The tag, source version, and installer
+  version are the same, and must be newer than the latest release.
 
 ## Architecture and conventions
 
