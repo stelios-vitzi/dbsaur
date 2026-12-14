@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import dbsaurIcon from '../assets/images/dbsaur.svg?no-inline'
 import AppIcon from './AppIcon.vue'
 
 import type { SavedConnection } from '../../shared/database'
@@ -21,7 +22,9 @@ const emit = defineEmits<{
     <section class="launcher-content" aria-labelledby="launcher-title">
       <div class="launcher-heading">
         <span class="launcher-mark">
-          <img src="../assets/images/dbsaur.svg" width="36" height="36" alt="" />
+          <svg width="36" height="36" viewBox="0 0 512 512" aria-hidden="true">
+            <use :href="`${dbsaurIcon}#mark`" />
+          </svg>
         </span>
         <div>
           <h1 id="launcher-title">Your databases</h1>

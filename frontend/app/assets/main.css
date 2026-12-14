@@ -977,6 +977,8 @@ kbd {
 .connection-tile-icon {
   display: grid;
   place-items: center;
+}
+.connection-tile-icon {
   color: var(--accent);
   background: var(--accent-soft);
   border-radius: 8px;
